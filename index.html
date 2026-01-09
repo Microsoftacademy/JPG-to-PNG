@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro JPG to PNG Converter</title>
+    <style>
+        /* --- CSS STYLING (White UI & Pro Look) --- */
+        :root {
+            --primary-color: #2563eb; /* Pro Blue */
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* Upload Area Styling */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+            position: relative;
+            outline: none;
+        }
+
+        .upload-area:hover, .upload-area:focus {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: #dbeafe;
+            transform: scale(1.02);
+        }
+
+        .icon-cloud {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .upload-subtext {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* Hidden Input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 30px;
+            display: none; /* Hidden initially */
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- PREVIEW IMAGE STYLE ADDED HERE --- */
+        .preview-image-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        #previewImg {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            border: 4px solid #f1f5f9;
+            display: none; /* Hidden by default */
+        }
+
+        .preview-box {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info {
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+
+        .badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            outline: none;
+        }
+
+        .btn:hover, .btn:focus {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            margin-top: 15px;
+            background: transparent;
+            color: var(--text-light);
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+            box-shadow: none;
+        }
+        
+        .reset-btn:hover {
+            color: var(--text-main);
+            transform: none;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>JPG to PNG Pro</h1>
+        <p class="subtitle">Convert your images instantly with high quality.</p>
+
+        <!-- Drop Zone (Focusable for Enter key) -->
+        <div class="upload-area" id="dropZone" tabindex="0">
+            <span class="icon-cloud">☁️</span>
+            <div class="upload-text">Click or Drag JPG file here</div>
+            <div class="upload-subtext">Supports High Res JPG/JPEG</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/jpeg, image/jpg">
+
+        <!-- Result Section -->
+        <div class="result-section" id="resultSection">
+            
+            <!-- NEW: Image Preview Area -->
+            <div class="preview-image-container">
+                <img id="previewImg" src="" alt="Image Preview">
+            </div>
+
+            <div class="preview-box">
+                <div class="file-info">
+                    <span class="file-icon">🖼️</span>
+                    <div>
+                        <div class="file-name" id="fileName">image.png</div>
+                        <div style="font-size:11px; color:#999;">Ready to download</div>
+                    </div>
+                </div>
+                <span class="badge">PNG</span>
+            </div>
+
+            <button class="btn" id="downloadBtn" tabindex="0">
+                <span class="loader" id="loader"></span>
+                <span id="btnText">Download PNG</span>
+            </button>
+            
+            <button class="btn reset-btn" id="resetBtn" tabindex="0">Convert Another File</button>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const resultSection = document.getElementById('resultSection');
+        const fileNameDisplay = document.getElementById('fileName');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loader = document.getElementById('loader');
+        const btnText = document.getElementById('btnText');
+        const previewImg = document.getElementById('previewImg'); // NEW: Preview Element
+        
+        let convertedDataUrl = null;
+
+        // 1. Handle Click on Drop Zone
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 2. Handle Enter Key on Drop Zone (Accessibility)
+        dropZone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        // 3. Handle Drag & Drop Effects
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        // 4. Handle File Input Change
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        // 5. Main Processing Logic
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+
+            // Validate File Type (Only JPG/JPEG)
+            if (file.type !== 'image/jpeg' && file.type !== 'image/jpg') {
+                alert('Please upload a valid JPG or JPEG image.');
+                return;
+            }
+
+            // Simulate "Pro" Processing
+            dropZone.style.display = 'none';
+            resultSection.style.display = 'block';
+            
+            // Convert Process
+            processImage(file);
+        }
+
+        function processImage(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                // NEW: Show Image Preview
+                previewImg.src = event.target.result;
+                previewImg.style.display = 'inline-block';
+
+                const img = new Image();
+                img.onload = function() {
+                    // Create Canvas
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Convert to PNG Data URL
+                    convertedDataUrl = canvas.toDataURL('image/png');
+                    
+                    // Update UI
+                    let newName = file.name.replace(/\.[^/.]+$/, "") + ".png";
+                    fileNameDisplay.textContent = newName;
+                    
+                    // Setup Download Button
+                    downloadBtn.onclick = downloadFile;
+                    
+                    // Enable Enter Key for Download Button
+                    downloadBtn.addEventListener('keydown', (e) => {
+                       if (e.key === 'Enter') downloadFile(); 
+                    });
+                }
+                img.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // 6. Download Functionality
+        function downloadFile() {
+            if (!convertedDataUrl) return;
+
+            // Loading Effect
+            btnText.style.display = 'none';
+            loader.style.display = 'inline-block';
+            
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = fileNameDisplay.textContent;
+                link.href = convertedDataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Reset Button State
+                loader.style.display = 'none';
+                btnText.style.display = 'inline-block';
+                btnText.textContent = "Downloaded!";
+                
+                setTimeout(() => {
+                    btnText.textContent = "Download PNG";
+                }, 2000);
+            }, 500); // Small delay for UX feel
+        }
+
+        // 7. Reset / Convert Another
+        resetBtn.addEventListener('click', resetTool);
+        resetBtn.addEventListener('keydown', (e) => {
+             if (e.key === 'Enter') resetTool(); 
+        });
+
+        function resetTool() {
+            fileInput.value = '';
+            convertedDataUrl = null;
+            
+            // Hide everything
+            resultSection.style.display = 'none';
+            previewImg.style.display = 'none'; // NEW: Hide Image Preview
+            previewImg.src = ""; // NEW: Clear Source
+            
+            dropZone.style.display = 'block';
+            dropZone.focus(); // Set focus back for keyboard users
+        }
+
+    </script>
+</body>
+</html>
